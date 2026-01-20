@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lottie Viewer/Editor</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,16 +30,27 @@
                 <div id="animationContainer" class="animation-container"></div>
             </div>
 
-            <div class="layers-panel">
-                <div class="panel-header">
-                    <h2>Слои</h2>
-                    <div class="layer-controls">
-                        <button id="addLayerBtn" class="btn btn-small btn-primary" disabled>+ Добавить слой</button>
-                        <button id="removeLayerBtn" class="btn btn-small btn-danger" disabled>− Удалить слой</button>
+            <div class="side-panels">
+                <div class="layers-panel">
+                    <div class="panel-header">
+                        <h2>Слои</h2>
+                        <div class="layer-controls">
+                            <button id="addLayerBtn" class="btn btn-small btn-primary" disabled>+ Добавить слой</button>
+                            <button id="removeLayerBtn" class="btn btn-small btn-danger" disabled>− Удалить слой</button>
+                        </div>
+                    </div>
+                    <div id="layersTree" class="layers-tree">
+                        <p class="empty-message">Загрузите Lottie файл для просмотра слоев</p>
                     </div>
                 </div>
-                <div id="layersTree" class="layers-tree">
-                    <p class="empty-message">Загрузите Lottie файл для просмотра слоев</p>
+
+                <div class="colors-panel">
+                    <div class="panel-header">
+                        <h2>Цвета</h2>
+                    </div>
+                    <div id="colorsList" class="colors-list">
+                        <p class="empty-message">Загрузите Lottie файл для просмотра цветов</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -66,6 +78,30 @@
                     <button type="button" class="btn btn-secondary" id="cancelAddBtn">Отмена</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div id="colorPickerModal" class="modal">
+        <div class="modal-content color-picker-modal">
+            <span class="close color-picker-close">&times;</span>
+            <h3>Выбор цвета</h3>
+            <div class="color-picker-container">
+                <div class="color-picker-preview">
+                    <div class="color-picker-swatch" id="colorPickerSwatch"></div>
+                    <div class="color-picker-info">
+                        <div class="color-picker-hex-label">HEX</div>
+                        <input type="text" id="colorPickerHex" class="color-picker-hex-input" placeholder="#000000" maxlength="7">
+                        <div class="color-picker-count" id="colorPickerCount"></div>
+                    </div>
+                </div>
+                <div class="color-picker-main">
+                    <input type="color" id="colorPickerInput" class="color-picker-native" value="#000000">
+                </div>
+                <div class="color-picker-actions">
+                    <button type="button" class="btn btn-secondary" id="colorPickerCancel">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="colorPickerApply">Окей</button>
+                </div>
+            </div>
         </div>
     </div>
 
