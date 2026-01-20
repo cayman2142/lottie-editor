@@ -13,17 +13,17 @@
             <h1>Lottie Viewer/Editor</h1>
             <div class="file-controls">
                 <input type="file" id="fileInput" accept=".json" style="display: none;">
-                <button id="loadBtn" class="btn btn-primary">Загрузить файл</button>
-                <button id="saveBtn" class="btn btn-success" disabled>Сохранить</button>
+                <button id="loadBtn" class="btn btn-primary">Load File</button>
+                <button id="saveBtn" class="btn btn-success" disabled>Save</button>
             </div>
         </header>
 
         <div class="main-content">
             <div class="viewer-panel">
                 <div class="viewer-controls">
-                    <button id="playPauseBtn" class="btn btn-small" disabled>▶ Воспроизвести</button>
+                    <button id="playPauseBtn" class="btn btn-small" disabled>▶ Play</button>
                     <label>
-                        Скорость:
+                        Speed:
                         <input type="number" id="speedInput" value="1" min="0.1" max="3" step="0.1" disabled>
                     </label>
                 </div>
@@ -33,23 +33,23 @@
             <div class="side-panels">
                 <div class="layers-panel">
                     <div class="panel-header">
-                        <h2>Слои</h2>
+                        <h2>Layers</h2>
                         <div class="layer-controls">
-                            <button id="addLayerBtn" class="btn btn-small btn-primary" disabled>+ Добавить слой</button>
-                            <button id="removeLayerBtn" class="btn btn-small btn-danger" disabled>− Удалить слой</button>
+                            <button id="addLayerBtn" class="btn btn-small btn-primary" disabled>+ Add Layer</button>
+                            <button id="removeLayerBtn" class="btn btn-small btn-danger" disabled>− Remove Layer</button>
                         </div>
                     </div>
                     <div id="layersTree" class="layers-tree">
-                        <p class="empty-message">Загрузите Lottie файл для просмотра слоев</p>
+                        <p class="empty-message">Load a Lottie file to view layers</p>
                     </div>
                 </div>
 
                 <div class="colors-panel">
                     <div class="panel-header">
-                        <h2>Цвета</h2>
+                        <h2>Colors</h2>
                     </div>
                     <div id="colorsList" class="colors-list">
-                        <p class="empty-message">Загрузите Lottie файл для просмотра цветов</p>
+                        <p class="empty-message">Load a Lottie file to view colors</p>
                     </div>
                 </div>
             </div>
@@ -59,23 +59,23 @@
     <div id="addLayerModal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
-            <h3>Добавить новый слой</h3>
+            <h3>Add New Layer</h3>
             <form id="addLayerForm">
                 <label>
-                    Тип слоя:
+                    Layer Type:
                     <select id="layerType" required>
-                        <option value="4">Shape (Фигура)</option>
-                        <option value="0">Solid (Заливка)</option>
-                        <option value="2">Group (Группа)</option>
+                        <option value="4">Shape</option>
+                        <option value="0">Solid</option>
+                        <option value="2">Group</option>
                     </select>
                 </label>
                 <label>
-                    Имя слоя:
-                    <input type="text" id="layerName" placeholder="Новый слой" required>
+                    Layer Name:
+                    <input type="text" id="layerName" placeholder="New Layer" required>
                 </label>
                 <div class="modal-buttons">
-                    <button type="submit" class="btn btn-primary">Добавить</button>
-                    <button type="button" class="btn btn-secondary" id="cancelAddBtn">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Add</button>
+                    <button type="button" class="btn btn-secondary" id="cancelAddBtn">Cancel</button>
                 </div>
             </form>
         </div>
@@ -84,7 +84,7 @@
     <div id="colorPickerModal" class="modal">
         <div class="modal-content color-picker-modal">
             <span class="close color-picker-close">&times;</span>
-            <h3>Выбор цвета</h3>
+            <h3>Color Picker</h3>
             <div class="color-picker-container">
                 <div class="color-picker-preview">
                     <div class="color-picker-swatch" id="colorPickerSwatch"></div>
@@ -98,8 +98,8 @@
                     <input type="color" id="colorPickerInput" class="color-picker-native" value="#000000">
                 </div>
                 <div class="color-picker-actions">
-                    <button type="button" class="btn btn-secondary" id="colorPickerCancel">Отмена</button>
-                    <button type="button" class="btn btn-primary" id="colorPickerApply">Окей</button>
+                    <button type="button" class="btn btn-secondary" id="colorPickerCancel">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="colorPickerApply">OK</button>
                 </div>
             </div>
         </div>
