@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lottie Viewer/Editor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Lottie Viewer/Editor</h1>
+            <div class="file-controls">
+                <input type="file" id="fileInput" accept=".json" style="display: none;">
+                <button id="loadBtn" class="btn btn-primary">Загрузить файл</button>
+                <button id="saveBtn" class="btn btn-success" disabled>Сохранить</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="viewer-panel">
+                <div class="viewer-controls">
+                    <button id="playPauseBtn" class="btn btn-small" disabled>▶ Воспроизвести</button>
+                    <label>
+                        Скорость:
+                        <input type="number" id="speedInput" value="1" min="0.1" max="3" step="0.1" disabled>
+                    </label>
+                </div>
+                <div id="animationContainer" class="animation-container"></div>
+            </div>
+
+            <div class="layers-panel">
+                <div class="panel-header">
+                    <h2>Слои</h2>
+                    <div class="layer-controls">
+                        <button id="addLayerBtn" class="btn btn-small btn-primary" disabled>+ Добавить слой</button>
+                        <button id="removeLayerBtn" class="btn btn-small btn-danger" disabled>− Удалить слой</button>
+                    </div>
+                </div>
+                <div id="layersTree" class="layers-tree">
+                    <p class="empty-message">Загрузите Lottie файл для просмотра слоев</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addLayerModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Добавить новый слой</h3>
+            <form id="addLayerForm">
+                <label>
+                    Тип слоя:
+                    <select id="layerType" required>
+                        <option value="4">Shape (Фигура)</option>
+                        <option value="0">Solid (Заливка)</option>
+                        <option value="2">Group (Группа)</option>
+                    </select>
+                </label>
+                <label>
+                    Имя слоя:
+                    <input type="text" id="layerName" placeholder="Новый слой" required>
+                </label>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                    <button type="button" class="btn btn-secondary" id="cancelAddBtn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
