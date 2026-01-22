@@ -16,9 +16,6 @@ const state = {
     selectedLayerIndex: null,
     selectedLayerPath: null,
     
-    // Color picker state
-    currentColorKey: null,
-    currentColorValue: null,
     
     // Colors data - grouped by unique color value
     colorsData: [], // Array of unique colors with occurrences
@@ -50,14 +47,6 @@ const closeModal = document.querySelector('.close');
 
 // Color controls
 const colorsList = document.getElementById('colorsList');
-const colorPickerModal = document.getElementById('colorPickerModal');
-const colorPickerInput = document.getElementById('colorPickerInput');
-const colorPickerHex = document.getElementById('colorPickerHex');
-const colorPickerSwatch = document.getElementById('colorPickerSwatch');
-const colorPickerCount = document.getElementById('colorPickerCount');
-const colorPickerApply = document.getElementById('colorPickerApply');
-const colorPickerCancel = document.getElementById('colorPickerCancel');
-const colorPickerClose = document.querySelector('.color-picker-close');
 
 // ============================================================================
 // UTILITY FUNCTIONS
@@ -1006,70 +995,6 @@ function handleColorChange(colorKey, newHexColor) {
     renderColorsList();
 }
 
-// ============================================================================
-// COLOR PICKER UI
-// ============================================================================
-
-/**
- * Open color picker modal
- * @param {string} colorKey - Color key
- * @param {string} currentColor - Current color value
- * @param {number} count - Number of occurrences
- */
-function openColorPicker(colorKey, currentColor, count) {
-    state.currentColorKey = colorKey;
-    state.currentColorValue = currentColor;
-    
-    // Set initial values
-    colorPickerInput.value = currentColor;
-    colorPickerHex.value = currentColor.toUpperCase();
-    updateColorPickerPreview(currentColor);
-    
-    // Update count text
-    const countText = count === 1 
-        ? 'used 1 time' 
-        : `used ${count} times`;
-    colorPickerCount.textContent = countText;
-    
-    // Show modal
-    colorPickerModal.classList.add('show');
-}
-
-/**
- * Close color picker modal
- */
-function closeColorPicker() {
-    colorPickerModal.classList.remove('show');
-    state.currentColorKey = null;
-    state.currentColorValue = null;
-}
-
-/**
- * Update color picker preview
- * @param {string} hexColor - Hex color value
- */
-function updateColorPickerPreview(hexColor) {
-    colorPickerSwatch.style.backgroundColor = hexColor;
-    colorPickerHex.value = hexColor.toUpperCase();
-}
-
-/**
- * Apply color change from picker
- */
-function applyColorChange() {
-    if (!state.currentColorKey) return;
-    
-    const newColor = colorPickerInput.value;
-    
-    // Validate hex input if it was manually entered
-    if (!/^#[0-9A-Fa-f]{6}$/.test(newColor)) {
-        alert('Invalid HEX color format. Use format #RRGGBB');
-        return;
-    }
-    
-    handleColorChange(state.currentColorKey, newColor);
-    closeColorPicker();
-}
 
 // ============================================================================
 // UI RENDERING
@@ -1096,6 +1021,7 @@ function renderColorsList() {
     state.colorsData.forEach((colorGroup) => {
         const colorItem = document.createElement('div');
         colorItem.className = 'color-item';
+        colorItem.dataset.colorKey = colorGroup.colorKey;
         
         // Get count text with proper pluralization
         const countText = colorGroup.count === 1 
@@ -1112,29 +1038,92 @@ function renderColorsList() {
             : '';
         
         colorItem.innerHTML = `
-            <input type="color" 
-                   class="color-input" 
-                   value="${colorGroup.color}" 
-                   data-color-key="${colorGroup.colorKey}"
-                   title="Change color everywhere">
+            <div class="color-swatch-container">
+                <div class="color-swatch" style="background-color: ${colorGroup.color}" title="Click to open color picker"></div>
+                <input type="color" 
+                       class="color-picker-hidden" 
+                       value="${colorGroup.color}">
+            </div>
             <div class="color-info">
-                <div class="color-name">${colorGroup.color.toUpperCase()}</div>
+                <input type="text" 
+                       class="color-hex-input" 
+                       value="${colorGroup.color.toUpperCase()}" 
+                       maxlength="7"
+                       data-color-key="${colorGroup.colorKey}"
+                       title="Edit HEX color code">
                 <div class="color-location">${countText}</div>
-                <div class="color-value" style="font-size: 11px; color: #666; margin-top: 2px;">${locationsPreview}${moreText}</div>
+                <div class="color-value">${locationsPreview}${moreText}</div>
             </div>
         `;
         
-        const colorInput = colorItem.querySelector('.color-input');
-        colorInput.addEventListener('click', (e) => {
-            e.preventDefault();
+        const swatch = colorItem.querySelector('.color-swatch');
+        const hexInput = colorItem.querySelector('.color-hex-input');
+        const hiddenPicker = colorItem.querySelector('.color-picker-hidden');
+        
+        let pendingColor = null;
+        
+        // Swatch click - immediately open native color picker
+        swatch.addEventListener('click', (e) => {
             e.stopPropagation();
-            const colorKey = e.target.getAttribute('data-color-key');
-            openColorPicker(colorKey, colorGroup.color, colorGroup.count);
+            // Immediately trigger native color picker
+            hiddenPicker.click();
         });
-        // Prevent native color picker from opening
-        colorInput.addEventListener('mousedown', (e) => {
-            e.preventDefault();
+        
+        // Color picker input - update preview immediately
+        hiddenPicker.addEventListener('input', (e) => {
+            const newColor = e.target.value;
+            hexInput.value = newColor.toUpperCase();
+            swatch.style.backgroundColor = newColor;
+            pendingColor = newColor;
+            // Update preview but don't apply yet
         });
+        
+        // Color picker change - apply when user confirms (system dialog closes)
+        hiddenPicker.addEventListener('change', (e) => {
+            const newColor = e.target.value;
+            pendingColor = newColor;
+            // Apply changes when dialog closes
+            if (pendingColor && pendingColor !== colorGroup.color) {
+                handleColorChange(colorGroup.colorKey, pendingColor);
+                pendingColor = null;
+            }
+        });
+        
+        // HEX input - validate and apply on blur/Enter
+        hexInput.addEventListener('input', (e) => {
+            const value = e.target.value;
+            // Allow typing, validate on blur
+            if (value.startsWith('#') && value.length === 7) {
+                const isValid = /^#[0-9A-Fa-f]{6}$/.test(value);
+                hexInput.classList.toggle('invalid', !isValid);
+            }
+        });
+        
+        hexInput.addEventListener('blur', (e) => {
+            const value = e.target.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/i.test(value)) {
+                const normalizedColor = value.toUpperCase();
+                hexInput.value = normalizedColor;
+                swatch.style.backgroundColor = normalizedColor;
+                if (hiddenPicker) {
+                    hiddenPicker.value = normalizedColor;
+                }
+                handleColorChange(colorGroup.colorKey, normalizedColor);
+                hexInput.classList.remove('invalid');
+            } else {
+                // Restore original color on invalid input
+                hexInput.value = colorGroup.color.toUpperCase();
+                hexInput.classList.remove('invalid');
+            }
+        });
+        
+        hexInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                hexInput.blur();
+            }
+        });
+        
         
         colorsList.appendChild(colorItem);
     });
@@ -1160,43 +1149,9 @@ addLayerForm.addEventListener('submit', handleAddLayer);
 cancelAddBtn.addEventListener('click', hideAddLayerModal);
 closeModal.addEventListener('click', hideAddLayerModal);
 
-// Color picker event listeners
-if (colorPickerApply) {
-    colorPickerApply.addEventListener('click', applyColorChange);
-}
-if (colorPickerCancel) {
-    colorPickerCancel.addEventListener('click', closeColorPicker);
-}
-if (colorPickerClose) {
-    colorPickerClose.addEventListener('click', closeColorPicker);
-}
-if (colorPickerInput) {
-    colorPickerInput.addEventListener('input', (e) => {
-        updateColorPickerPreview(e.target.value);
-    });
-}
-if (colorPickerHex) {
-    colorPickerHex.addEventListener('input', (e) => {
-        const hex = e.target.value;
-        if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
-            colorPickerInput.value = hex;
-            updateColorPickerPreview(hex);
-        }
-    });
-    colorPickerHex.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            applyColorChange();
-        }
-    });
-}
-
 // Close modal when clicking outside
 window.addEventListener('click', (e) => {
     if (e.target === addLayerModal) {
         hideAddLayerModal();
-    }
-    if (e.target === colorPickerModal) {
-        closeColorPicker();
     }
 });
